@@ -1174,7 +1174,8 @@ impl Topology {
                         terminal_id: super::terminal_of_pane(&pane_id),
                         restore_error: pane.failed.clone(),
                         conversation_kept: pane.failed.is_some()
-                            && matches!(pane.restored, Some(Restored::Cut(_))),
+                            && pane.agent.is_some()
+                            && !matches!(pane.restored, Some(Restored::Cut(_))),
                         foreground_process: pane
                             .live
                             .facts
