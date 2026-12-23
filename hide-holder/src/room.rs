@@ -934,6 +934,7 @@ impl Room {
         *self.ending.lock().unwrap_or_else(PoisonError::into_inner) = Some(ending.clone());
         self.log
             .event("room.ending", &[("reason", reason.name().into())]);
+        self.closer.close();
         let over = self.end_program(reason, Duration::ZERO);
         let unconfirmed = over.reason == CloseReason::TreeEndUnconfirmed;
         let why = if unconfirmed {
@@ -960,10 +961,6 @@ impl Room {
             reason: reason.to_owned(),
             detail: why.clone(),
         }));
-        // Only now does the listener let go of its lock, by which the next
-        // hided tells that the room is gone: the program has ended and the
-        // record says why.
-        self.closer.close();
         if let Some(connection) = self.current.take() {
             self.close(connection, end.clone());
         }
